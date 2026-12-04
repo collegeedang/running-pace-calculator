@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>러닝 페이스 계산기 · 마라톤 완주 시간 계산</title>
+<meta name="description" content="10K·하프·풀코스 목표 기록으로 km당 러닝 페이스와 구간별 스플릿, 훈련 페이스(이지·마라톤·역치·인터벌)를 바로 계산하는 무료 러닝 페이스 계산기입니다.">
+<meta name="keywords" content="러닝 페이스 계산기, 마라톤 완주 시간, 페이스 계산, 10K 페이스, 하프 마라톤, 풀코스 기록, 서브3, 스플릿">
+<meta name="author" content="러닝 페이스 계산기">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://collegeedang.github.io/running-pace-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="러닝 페이스 계산기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="🏃 러닝 페이스 계산기 · 마라톤 완주 시간">
+<meta property="og:description" content="목표 기록에 맞는 km당 페이스와 구간 스플릿, 훈련 페이스 구간을 바로 계산해요. 5K·10K·하프·풀코스 지원, 설치 없이 무료.">
+<meta property="og:url" content="https://collegeedang.github.io/running-pace-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="🏃 러닝 페이스 계산기 · 마라톤 완주 시간">
+<meta name="twitter:description" content="목표 기록에 맞는 km당 페이스와 구간 스플릿, 훈련 페이스 구간을 바로 계산해요.">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --card-sub: #f0f2f5;
+    --text: #111827;
+    --text-sub: #6b7280;
+    --border: #e5e7eb;
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.12);
+    --accent-text: #047857;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    --radius: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --card: #181b20;
+      --card-sub: #22262e;
+      --text: #f3f4f6;
+      --text-sub: #9ca3af;
+      --border: #2a2f3a;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --accent-text: #6ee7b7;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 16px;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-sub);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--card-sub);
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .card + .card {
+    margin-top: 14px;
+  }
+
+  @media (min-width: 760px) {
+    .col-right .card:first-child {
+      margin-top: 0;
+    }
+  }
+
+  .label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .custom-dist {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .custom-dist.show {
+    display: flex;
+  }
+
+  .time-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pace-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .input-box {
+    background: var(--card-sub);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .input-box input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    padding: 2px 0;
+  }
+
+  .input-box span {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    font-weight: 600;
+  }
+
+  .quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .quick-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .quick-btn:active {
+    background: var(--card-sub);
+  }
+
+  .hero-result {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    margin-top: 14px;
+  }
+
+  .hero-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent-text);
+    margin-bottom: 4px;
+  }
+
+  .hero-value {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .hero-unit {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-left: 4px;
+  }
+
+  .sub-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .metric {
+    background: var(--card-sub);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .metric .m-label {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    margin-bottom: 2px;
+  }
+
+  .metric .m-val {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .section-title small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-sub);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th:last-child,
+  td:last-child {
+    text-align: right;
+  }
+
+  td {
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+    font-weight: 700;
+  }
+
+  .mono {
+    font-family: "JetBrains Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .zone-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-sub);
+    padding: 10px 12px;
+    border-radius: 10px;
+    gap: 10px;
+  }
+
+  .zone-name {
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .zone-desc {
+    font-size: 11.5px;
+    color: var(--text-sub);
+  }
+
+  .zone-pace {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--accent-text);
+    white-space: nowrap;
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏃 러닝 페이스 · 마라톤 완주 계산기</h1>
+    <p>목표 기록에 맞는 km당 페이스와 구간 스플릿을 바로 계산해요.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" id="tab-goal" type="button">목표 기록 → 페이스</button>
+    <button class="tab-btn" id="tab-pace" type="button">페이스 → 완주 시간</button>
+  </div>
+
+  <div class="grid">
+    <div class="col-left">
+      <!-- 모드 1: 목표 기록 -> 페이스 -->
+      <section class="card" id="panel-goal">
+        <span class="label">거리 선택</span>
+        <div class="chips" id="dist-chips">
+          <button class="chip" data-km="5" data-key="5k" type="button">5K</button>
+          <button class="chip active" data-km="10" data-key="10k" type="button">10K</button>
+          <button class="chip" data-km="21.0975" data-key="half" type="button">하프 (21.1K)</button>
+          <button class="chip" data-km="42.195" data-key="full" type="button">풀코스 (42.2K)</button>
+          <button class="chip" data-km="custom" data-key="custom" type="button">직접 입력</button>
+        </div>
+
+        <div class="custom-dist" id="custom-dist-wrap">
+          <div class="input-box" style="flex:1">
+            <input type="number" id="custom-km" inputmode="decimal" step="0.1" min="0.1" max="300" value="15">
+            <span>km</span>
+          </div>
+        </div>
+
+        <span class="label">목표 완주 시간</span>
+        <div class="time-inputs">
+          <div class="input-box">
+            <input type="number" id="goal-h" inputmode="numeric" min="0" max="24" value="0">
+            <span>시간</span>
+          </div>
+          <div class="input-box">
+            <input type="number" id="goal-m" inputmode="numeric" min="0" max="59" value="50">
+            <span>분</span>
+          </div>
+          <div class="input-box">
+            <input type="number" id="goal-s" inputmode="numeric" min="0" max="59" value="0">
+            <span>초</span>
+          </div>
+        </div>
+
+        <div class="quick-row" id="goal-presets"></div>
+
+        <div class="hero-result">
+          <div class="hero-title">필요 평균 페이스</div>
+          <div class="hero-value mono"><span id="res-pace">5:00</span><span class="hero-unit">/km</span></div>
+        </div>
+
+        <div class="sub-metrics">
+          <div class="metric">
+            <div class="m-label">마일 페이스</div>
+            <div class="m-val mono" id="res-mile">8:03 /mi</div>
+          </div>
+          <div class="metric">
+            <div class="m-label">평균 속도</div>
+            <div class="m-val mono" id="res-speed">12.0 km/h</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 모드 2: 페이스 -> 완주 시간 -->
+      <section class="card hidden" id="panel-pace">
+        <span class="label">목표 페이스 (/km)</span>
+        <div class="pace-inputs">
+          <div class="input-box">
+            <input type="number" id="pace-m" inputmode="numeric" min="1" max="20" value="5">
+            <span>분</span>
+          </div>
+          <div class="input-box">
+            <input type="number" id="pace-s" inputmode="numeric" min="0" max="59" value="0">
+            <span>초</span>
+          </div>
+        </div>
+
+        <div class="quick-row">
+          <button class="quick-btn" data-adj="-10" type="button">-10초</button>
+          <button class="quick-btn" data-adj="-5" type="button">-5초</button>
+          <button class="quick-btn" data-adj="5" type="button">+5초</button>
+          <button class="quick-btn" data-adj="10" type="button">+10초</button>
+          <button class="quick-btn" data-set="4:30" type="button">4:30</button>
+          <button class="quick-btn" data-set="5:00" type="button">5:00</button>
+          <button class="quick-btn" data-set="5:30" type="button">5:30</button>
+          <button class="quick-btn" data-set="6:00" type="button">6:00</button>
+        </div>
+
+        <div class="hero-result">
+          <div class="hero-title">예상 풀코스(42.195km) 완주</div>
+          <div class="hero-value mono" id="res-full-time">3:30:59</div>
+        </div>
+
+        <div class="sub-metrics">
+          <div class="metric">
+            <div class="m-label">10K 예상</div>
+            <div class="m-val mono" id="res-10k-time">50:00</div>
+          </div>
+          <div class="metric">
+            <div class="m-label">하프 예상</div>
+            <div class="m-val mono" id="res-half-time">1:45:29</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-right">
+      <section class="card">
+        <h2 class="section-title">
+          <span id="split-title">구간별 통과 시간 (스플릿)</span>
+          <small id="split-sub">이븐 페이스 기준</small>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>구간</th>
+              <th>누적 시간</th>
+            </tr>
+          </thead>
+          <tbody id="split-body"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">
+          <span>훈련 페이스 참고</span>
+          <small>현재 목표 페이스 기준</small>
+        </h2>
+        <div class="zone-list" id="zone-list"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DIST_PRESETS = {
+    '5k': [
+      { label: '20분', h: 0, m: 20, s: 0 },
+      { label: '25분', h: 0, m: 25, s: 0 },
+      { label: '30분', h: 0, m: 30, s: 0 }
+    ],
+    '10k': [
+      { label: '45분', h: 0, m: 45, s: 0 },
+      { label: '50분', h: 0, m: 50, s: 0 },
+      { label: '60분', h: 1, m: 0, s: 0 }
+    ],
+    'half': [
+      { label: '1:40', h: 1, m: 40, s: 0 },
+      { label: '1:50', h: 1, m: 50, s: 0 },
+      { label: '2:00', h: 2, m: 0, s: 0 }
+    ],
+    'full': [
+      { label: 'Sub-3', h: 3, m: 0, s: 0 },
+      { label: '3:30', h: 3, m: 30, s: 0 },
+      { label: 'Sub-4', h: 4, m: 0, s: 0 },
+      { label: '4:30', h: 4, m: 30, s: 0 }
+    ],
+    'custom': []
+  };
+
+  const tabGoal = document.getElementById('tab-goal');
+  const tabPace = document.getElementById('tab-pace');
+  const panelGoal = document.getElementById('panel-goal');
+  const panelPace = document.getElementById('panel-pace');
+  const distChips = document.querySelectorAll('#dist-chips .chip');
+  const customWrap = document.getElementById('custom-dist-wrap');
+  const customKmInput = document.getElementById('custom-km');
+  const goalH = document.getElementById('goal-h');
+  const goalM = document.getElementById('goal-m');
+  const goalS = document.getElementById('goal-s');
+  const goalPresetsEl = document.getElementById('goal-presets');
+
+  const paceM = document.getElementById('pace-m');
+  const paceS = document.getElementById('pace-s');
+
+  let state = {
+    mode: localStorage.getItem('mode') || 'goal',
+    distKey: localStorage.getItem('distKey') || '10k',
+    customKm: parseFloat(localStorage.getItem('customKm')) || 15,
+    goalH: parseInt(localStorage.getItem('goalH') ?? '0', 10),
+    goalM: parseInt(localStorage.getItem('goalM') ?? '50', 10),
+    goalS: parseInt(localStorage.getItem('goalS') ?? '0', 10),
+    paceM: parseInt(localStorage.getItem('paceM') ?? '5', 10),
+    paceS: parseInt(localStorage.getItem('paceS') ?? '0', 10)
+  };
+
+  function pad(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function formatPace(secPerKm) {
+    if (!isFinite(secPerKm) || secPerKm <= 0) return '--:--';
+    const rounded = Math.round(secPerKm);
+    const m = Math.floor(rounded / 60);
+    const s = rounded % 60;
+    return `${m}:${pad(s)}`;
+  }
+
+  function formatTime(totalSec) {
+    if (!isFinite(totalSec) || totalSec <= 0) return '--:--';
+    const r = Math.round(totalSec);
+    const h = Math.floor(r / 3600);
+    const m = Math.floor((r % 3600) / 60);
+    const s = r % 60;
+    if (h > 0) return `${h}:${pad(m)}:${pad(s)}`;
+    return `${m}:${pad(s)}`;
+  }
+
+  function getSelectedKm() {
+    if (state.distKey === 'custom') {
+      return Math.max(0.1, parseFloat(customKmInput.value) || 0.1);
+    }
+    const chip = document.querySelector(`#dist-chips .chip[data-key="${state.distKey}"]`);
+    return chip ? parseFloat(chip.dataset.km) : 10;
+  }
+
+  function renderGoalPresets() {
+    const list = DIST_PRESETS[state.distKey] || [];
+    goalPresetsEl.innerHTML = '';
+    list.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-btn';
+      btn.textContent = p.label;
+      btn.addEventListener('click', () => {
+        state.goalH = p.h;
+        state.goalM = p.m;
+        state.goalS = p.s;
+        goalH.value = p.h;
+        goalM.value = p.m;
+        goalS.value = p.s;
+        localStorage.setItem('goalH', p.h);
+        localStorage.setItem('goalM', p.m);
+        localStorage.setItem('goalS', p.s);
+        recalc();
+      });
+      goalPresetsEl.appendChild(btn);
+    });
+  }
+
+  function renderZones(baseSecPerKm) {
+    const zoneEl = document.getElementById('zone-list');
+    if (!isFinite(baseSecPerKm) || baseSecPerKm <= 0) {
+      zoneEl.innerHTML = '';
+      return;
+    }
+    const zones = [
+      { name: '이지 / 조깅 (Easy)', desc: '회복·유산소 기반 러닝', lo: baseSecPerKm + 45, hi: baseSecPerKm + 75 },
+      { name: '마라톤 페이스 (MP)', desc: '대회 목표 호흡 유지', lo: baseSecPerKm - 3, hi: baseSecPerKm + 5 },
+      { name: '역치주 (Threshold)', desc: '젖산 역치 향상 템포런', lo: baseSecPerKm - 22, hi: baseSecPerKm - 12 },
+      { name: '인터벌 (Interval)', desc: 'VO2max 스피드 훈련', lo: baseSecPerKm - 40, hi: baseSecPerKm - 28 }
+    ];
+    zoneEl.innerHTML = zones.map((z) => `
+      <div class="zone-item">
+        <div>
+          <div class="zone-name">${z.name}</div>
+          <div class="zone-desc">${z.desc}</div>
+        </div>
+        <div class="zone-pace">${formatPace(Math.max(120, z.lo))} ~ ${formatPace(Math.max(130, z.hi))} /km</div>
+      </div>
+    `).join('');
+  }
+
+  function renderSplits(secPerKm, targetKm) {
+    const body = document.getElementById('split-body');
+    const title = document.getElementById('split-title');
+    const sub = document.getElementById('split-sub');
+
+    if (state.mode === 'pace') {
+      title.textContent = '거리별 예상 완주 기록';
+      sub.textContent = `${formatPace(secPerKm)}/km 기준`;
+      const rows = [
+        { label: '1K', km: 1 },
+        { label: '5K', km: 5 },
+        { label: '10K', km: 10 },
+        { label: '15K', km: 15 },
+        { label: '하프 (21.1K)', km: 21.0975 },
+        { label: '30K', km: 30 },
+        { label: '풀코스 (42.2K)', km: 42.195 }
+      ];
+      body.innerHTML = rows.map((r) => `
+        <tr>
+          <td>${r.label}</td>
+          <td class="mono">${formatTime(secPerKm * r.km)}</td>
+        </tr>
+      `).join('');
+      return;
+    }
+
+    title.textContent = '구간별 통과 시간 (스플릿)';
+    sub.textContent = `${formatPace(secPerKm)}/km 이븐 페이스`;
+
+    let points = [];
+    if (targetKm <= 5.5) {
+      for (let d = 1; d < targetKm; d += 1) points.push({ label: `${d}K`, km: d });
+    } else if (targetKm <= 12) {
+      [1, 3, 5, 7, 10].forEach((d) => { if (d < targetKm - 0.1) points.push({ label: `${d}K`, km: d }); });
+    } else if (targetKm <= 25) {
+      [5, 10, 15, 20].forEach((d) => { if (d < targetKm - 0.1) points.push({ label: `${d}K`, km: d }); });
+    } else {
+      [5, 10, 15, 20, 21.0975, 25, 30, 35, 40].forEach((d) => {
+        if (d < targetKm - 0.1) {
+          points.push({ label: d === 21.0975 ? '하프 (21.1K)' : `${d}K`, km: d });
+        }
+      });
+    }
+    const finishLabel = targetKm === 21.0975 ? '완주 (21.1K)' : targetKm === 42.195 ? '완주 (42.2K)' : `완주 (${Number(targetKm.toFixed(2))}K)`;
+    points.push({ label: finishLabel, km: targetKm });
+
+    body.innerHTML = points.map((p) => `
+      <tr>
+        <td>${p.label}</td>
+        <td class="mono">${formatTime(secPerKm * p.km)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function recalc() {
+    if (state.mode === 'goal') {
+      const km = getSelectedKm();
+      const totalSec = (Math.max(0, state.goalH) * 3600) + (Math.max(0, state.goalM) * 60) + Math.max(0, state.goalS);
+      const secPerKm = totalSec > 0 ? totalSec / km : 0;
+      document.getElementById('res-pace').textContent = formatPace(secPerKm);
+      document.getElementById('res-mile').textContent = secPerKm > 0 ? `${formatPace(secPerKm * 1.609344)} /mi` : '--:-- /mi';
+      document.getElementById('res-speed').textContent = secPerKm > 0 ? `${(3600 / secPerKm).toFixed(1)} km/h` : '-- km/h';
+      renderSplits(secPerKm, km);
+      renderZones(secPerKm);
+    } else {
+      const secPerKm = (Math.max(0, state.paceM) * 60) + Math.max(0, state.paceS);
+      document.getElementById('res-full-time').textContent = formatTime(secPerKm * 42.195);
+      document.getElementById('res-10k-time').textContent = formatTime(secPerKm * 10);
+      document.getElementById('res-half-time').textContent = formatTime(secPerKm * 21.0975);
+      renderSplits(secPerKm, 42.195);
+      renderZones(secPerKm);
+    }
+  }
+
+  function applyUI() {
+    const isGoal = state.mode === 'goal';
+    tabGoal.classList.toggle('active', isGoal);
+    tabPace.classList.toggle('active', !isGoal);
+    panelGoal.classList.toggle('hidden', !isGoal);
+    panelPace.classList.toggle('hidden', isGoal);
+
+    distChips.forEach((c) => c.classList.toggle('active', c.dataset.key === state.distKey));
+    customWrap.classList.toggle('show', state.distKey === 'custom');
+
+    customKmInput.value = state.customKm;
+    goalH.value = state.goalH;
+    goalM.value = state.goalM;
+    goalS.value = state.goalS;
+    paceM.value = state.paceM;
+    paceS.value = state.paceS;
+
+    renderGoalPresets();
+    recalc();
+  }
+
+  tabGoal.addEventListener('click', () => {
+    state.mode = 'goal';
+    localStorage.setItem('mode', 'goal');
+    applyUI();
+  });
+
+  tabPace.addEventListener('click', () => {
+    state.mode = 'pace';
+    localStorage.setItem('mode', 'pace');
+    applyUI();
+  });
+
+  distChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      state.distKey = chip.dataset.key;
+      localStorage.setItem('distKey', state.distKey);
+      applyUI();
+    });
+  });
+
+  customKmInput.addEventListener('input', () => {
+    state.customKm = parseFloat(customKmInput.value) || 0.1;
+    localStorage.setItem('customKm', state.customKm);
+    recalc();
+  });
+
+  [
+    [goalH, 'goalH'],
+    [goalM, 'goalM'],
+    [goalS, 'goalS'],
+    [paceM, 'paceM'],
+    [paceS, 'paceS']
+  ].forEach(([el, key]) => {
+    el.addEventListener('input', () => {
+      state[key] = parseInt(el.value || '0', 10);
+      localStorage.setItem(key, state[key]);
+      recalc();
+    });
+  });
+
+  document.querySelectorAll('#panel-pace .quick-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      let total = state.paceM * 60 + state.paceS;
+      if (btn.dataset.adj) {
+        total = Math.max(120, Math.min(1200, total + parseInt(btn.dataset.adj, 10)));
+      } else if (btn.dataset.set) {
+        const [m, s] = btn.dataset.set.split(':').map(Number);
+        total = m * 60 + s;
+      }
+      state.paceM = Math.floor(total / 60);
+      state.paceS = total % 60;
+      paceM.value = state.paceM;
+      paceS.value = state.paceS;
+      localStorage.setItem('paceM', state.paceM);
+      localStorage.setItem('paceS', state.paceS);
+      recalc();
+    });
+  });
+
+  applyUI();
+})();
+</script>
+</body>
+</html>
